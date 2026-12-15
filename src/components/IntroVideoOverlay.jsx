@@ -30,7 +30,7 @@ export default function IntroVideoOverlay({ onFinish }) {
     >
       <video
         ref={videoRef}
-        src="/intro.mp4"
+        src={`${import.meta.env.BASE_URL}intro.mp4`}
         autoPlay
         muted
         playsInline

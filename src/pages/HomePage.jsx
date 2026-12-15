@@ -206,7 +206,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-white/40">
-                  <img src="/logo.png" alt="Vitality emblem" className="h-11 w-11 object-contain" />
+                  <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Vitality emblem" className="h-11 w-11 object-contain" />
                 </div>
               </div>
 

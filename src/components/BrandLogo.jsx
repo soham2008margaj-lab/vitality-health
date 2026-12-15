@@ -21,7 +21,7 @@ export default function BrandLogo({ light = false, size = 'md' }) {
         }`}
       >
         <img
-          src="/logo.png"
+          src={`${import.meta.env.BASE_URL}logo.png`}
           alt="Vitality logo"
           className={`${imgSize} object-contain`}
         />
