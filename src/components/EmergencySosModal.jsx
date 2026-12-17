@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Ambulance,
+  Bot,
   CheckCircle2,
   PhoneCall,
   ShieldAlert,
@@ -18,6 +19,8 @@ export default function EmergencySosModal() {
     currentUser,
     emergencyModalOpen,
     setEmergencyModalOpen,
+    setAiChatOpen,
+    setAiInitialQuery,
     emergencyAlerts,
     triggerPatientEmergencyAlert,
     tr,
@@ -124,21 +127,35 @@ export default function EmergencySosModal() {
               {tr('For a real life-threatening emergency, immediately call 108 (Ambulance) or 112 (Police).')}
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-2">
+            <div className="flex flex-wrap justify-between gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={() => setDispatchedAlert(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                onClick={() => {
+                  setEmergencyModalOpen(false);
+                  setAiInitialQuery(dispatchedAlert.note || '');
+                  setAiChatOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F766E]"
               >
-                {tr('Send Another Alert')}
+                <Bot className="h-4 w-4" />
+                {tr('Ask 24×7 AI First-Aid While Waiting')}
               </button>
-              <button
-                type="button"
-                onClick={() => setEmergencyModalOpen(false)}
-                className="rounded-xl bg-[#0B5ED7] px-5 py-2 text-xs font-bold text-white hover:bg-[#094BB0]"
-              >
-                Done
-              </button>
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDispatchedAlert(null)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  {tr('Send Another Alert')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEmergencyModalOpen(false)}
+                  className="rounded-xl bg-[#0B5ED7] px-5 py-2 text-xs font-bold text-white hover:bg-[#094BB0]"
+                >
+                  Done
+                </button>
+              </div>
             </div>
           </div>
         ) : (
@@ -232,6 +249,19 @@ export default function EmergencySosModal() {
             >
               <PhoneCall className="h-4 w-4" />
               {tr('Send Emergency Alert Now')}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEmergencyModalOpen(false);
+                if (note.trim()) setAiInitialQuery(note.trim());
+                setAiChatOpen(true);
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/90 py-2.5 text-xs font-extrabold text-[#0D9488] transition hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
+            >
+              <Bot className="h-4 w-4" />
+              {tr('Need Immediate First-Aid Steps? Open 24×7 AI Chat')}
             </button>
 
             {emergencyAlerts.length > 0 && (

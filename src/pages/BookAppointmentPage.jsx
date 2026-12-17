@@ -44,9 +44,13 @@ export default function BookAppointmentPage() {
   } = useHealthStore();
 
   const initialDoc = doctors.find((d) => d.id === pageParams?.doctorId) || doctors[0];
-  const [selectedSpec, setSelectedSpec] = useState(
-    pageParams?.doctorId ? initialDoc.specialization : 'All'
-  );
+  const initialSpec =
+    pageParams?.doctorId
+      ? initialDoc.specialization
+      : pageParams?.specialization && SPECIALIZATIONS.includes(pageParams.specialization)
+        ? pageParams.specialization
+        : 'All';
+  const [selectedSpec, setSelectedSpec] = useState(initialSpec);
   const [patientCity, setPatientCity] = useState(currentUser?.location || LOCATIONS[0]);
   const [gpsCoords, setGpsCoords] = useState(null);
   const [gpsLoading, setGpsLoading] = useState(false);
@@ -73,6 +77,16 @@ export default function BookAppointmentPage() {
         setSelectedSpec(doc.specialization);
         setDoctorId(doc.id);
         setSlot(pageParams.slot || doc.slots[0]);
+      }
+    } else if (
+      pageParams?.specialization &&
+      SPECIALIZATIONS.includes(pageParams.specialization)
+    ) {
+      setSelectedSpec(pageParams.specialization);
+      const specDoc = doctors.find((d) => d.specialization === pageParams.specialization);
+      if (specDoc) {
+        setDoctorId(specDoc.id);
+        setSlot(specDoc.slots[0]);
       }
     }
     if (pageParams?.date) setDate(pageParams.date);

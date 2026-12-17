@@ -3,6 +3,7 @@ import Footer from '../components/Footer';
 import ToastBanner from '../components/ToastBanner';
 import VitalityWaveformBg from '../components/VitalityWaveformBg';
 import EmergencySosModal from '../components/EmergencySosModal';
+import EmergencyAiChat from '../components/EmergencyAiChat';
 
 export default function MainLayout({ children }) {
   return (
@@ -14,6 +15,7 @@ export default function MainLayout({ children }) {
       <main className="relative z-10 flex-1">{children}</main>
       <Footer />
       <EmergencySosModal />
+      <EmergencyAiChat />
       <ToastBanner />
     </div>
   );

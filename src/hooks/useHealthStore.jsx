@@ -64,6 +64,8 @@ export function HealthStoreProvider({ children }) {
   const [contactMessages, setContactMessages] = useState(saved?.contactMessages || []);
   const [emergencyAlerts, setEmergencyAlerts] = useState(saved?.emergencyAlerts || []);
   const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
+  const [aiChatOpen, setAiChatOpen] = useState(false);
+  const [aiInitialQuery, setAiInitialQuery] = useState('');
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -774,6 +776,10 @@ export function HealthStoreProvider({ children }) {
     emergencyAlerts,
     emergencyModalOpen,
     setEmergencyModalOpen,
+    aiChatOpen,
+    setAiChatOpen,
+    aiInitialQuery,
+    setAiInitialQuery,
     toast,
     notify,
     bookAppointment,

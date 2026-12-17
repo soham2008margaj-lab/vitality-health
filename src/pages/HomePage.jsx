@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowRight,
+  Bot,
   CalendarCheck,
   CheckCircle2,
   Droplets,
@@ -18,8 +19,17 @@ import DoctorCard from '../components/DoctorCard';
 import { useHealthStore } from '../hooks/useHealthStore';
 
 export default function HomePage() {
-  const { navigate, roleView, doctors, donors, appointments, volunteerTasks, setEmergencyModalOpen, tr } =
-    useHealthStore();
+  const {
+    navigate,
+    roleView,
+    doctors,
+    donors,
+    appointments,
+    volunteerTasks,
+    setEmergencyModalOpen,
+    setAiChatOpen,
+    tr,
+  } = useHealthStore();
   const [heroSearch, setHeroSearch] = useState('');
 
   const handleHeroSearch = (e) => {
@@ -177,14 +187,24 @@ export default function HomePage() {
                 {tr('Join as Volunteer')}
               </button>
               {roleView !== 'doctor' && (
-                <button
-                  type="button"
-                  onClick={() => setEmergencyModalOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-red-700"
-                >
-                  <Siren className="h-4 w-4" />
-                  {tr('Emergency SOS')}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setEmergencyModalOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-red-700"
+                  >
+                    <Siren className="h-4 w-4" />
+                    {tr('Emergency SOS')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAiChatOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0B5ED7] to-[#0D9488] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:opacity-95"
+                  >
+                    <Bot className="h-4 w-4" />
+                    {tr('24×7 AI First-Aid')}
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -463,6 +483,16 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
+            {roleView !== 'doctor' && (
+              <button
+                type="button"
+                onClick={() => setAiChatOpen(true)}
+                className="cta-light-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#0B5ED7] shadow-xs transition hover:bg-blue-50"
+              >
+                <Bot className="h-4 w-4" />
+                {tr('24×7 AI First-Aid Chat')}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate('blood-donation')}

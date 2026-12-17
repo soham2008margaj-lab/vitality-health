@@ -838,6 +838,58 @@ const DICT = {
   },
   'Paid via Google Pay!': { hi: 'Google Pay द्वारा भुगतान सफल!', mr: 'Google Pay ने पेमेंट यशस्वी!' },
   'Confirming Appointment...': { hi: 'अपॉइंटमेंट की पुष्टि हो रही है...', mr: 'अपॉइंटमेंट निश्चित होत आहे...' },
+  '24×7 AI First-Aid': { hi: '24×7 AI प्राथमिक उपचार', mr: '24×7 AI प्रथमोपचार' },
+  '24×7 AI First-Aid Chat': { hi: '24×7 AI प्राथमिक उपचार चैट', mr: '24×7 AI प्रथमोपचार चॅट' },
+  'Open 24×7 First-Aid AI Assistant': {
+    hi: '24×7 प्राथमिक उपचार AI सहायक खोलें',
+    mr: '24×7 प्रथमोपचार AI सहाय्यक उघडा',
+  },
+  '24×7 Active · Patient Aid': { hi: '24×7 सक्रिय · रोगी सहायता', mr: '24×7 कार्यरत · रुग्ण मदत' },
+  'AI First-Aid Chat': { hi: 'AI प्राथमिक उपचार चैट', mr: 'AI प्रथमोपचार चॅट' },
+  '24×7 Emergency First-Aid AI Chat': {
+    hi: '24×7 आपातकालीन प्राथमिक उपचार AI चैट',
+    mr: '24×7 तातडीचा प्रथमोपचार AI चॅट',
+  },
+  'Vitality 24×7 First-Aid AI': {
+    hi: 'Vitality 24×7 प्राथमिक उपचार AI',
+    mr: 'Vitality 24×7 प्रथमोपचार AI',
+  },
+  'Temporary relief before hospital arrival': {
+    hi: 'अस्पताल पहुंचने से पहले अस्थायी राहत मार्गदर्शन',
+    mr: 'रुग्णालयात पोहोचेपर्यंत तात्पुरता प्रथमोपचार सल्ला',
+  },
+  'New Chat': { hi: 'नई चैट', mr: 'नवीन चॅट' },
+  'Demo First-Aid AI · Call 108 / 112 in emergencies': {
+    hi: 'डेमो प्राथमिक उपचार AI · आपातकाल में 108 / 112 कॉल करें',
+    mr: 'डेमो प्रथमोपचार AI · आणीबाणीत 108 / 112 वर कॉल करा',
+  },
+  'Quick Emergency Conditions': {
+    hi: 'त्वरित आपातकालीन स्थितियाँ चुनें',
+    mr: 'तातडीची लक्षणे निवडा',
+  },
+  'Immediate Steps Before Hospital': {
+    hi: 'अस्पताल पहुंचने से पहले तुरंत करने योग्य कदम',
+    mr: 'रुग्णालयात पोहोचेपर्यंत तात्काळ करायच्या पायऱ्या',
+  },
+  'Important Warnings (Do NOT)': {
+    hi: 'महत्वपूर्ण चेतावनी (ऐसा न करें)',
+    mr: 'महत्त्वाचा इशारा (हे करू नका)',
+  },
+  'Trigger SOS Now': { hi: 'अभी SOS अलर्ट भेजें', mr: 'आत्ताच SOS अलर्ट पाठवा' },
+  Book: { hi: 'बुक करें:', mr: 'बुक करा:' },
+  'Analyzing symptoms for first aid...': {
+    hi: 'प्राथमिक उपचार के लिए लक्षणों का विश्लेषण हो रहा है...',
+    mr: 'प्रथमोपचारासाठी लक्षणांचे विश्लेषण होत आहे...',
+  },
+  'Send message': { hi: 'संदेश भेजें', mr: 'संदेश पाठवा' },
+  'Ask 24×7 AI First-Aid While Waiting': {
+    hi: 'इंतजार के दौरान 24×7 AI प्राथमिक उपचार पूछें',
+    mr: 'प्रतीक्षा करताना 24×7 AI प्रथमोपचार विचारा',
+  },
+  'Need Immediate First-Aid Steps? Open 24×7 AI Chat': {
+    hi: 'तुरंत प्राथमिक उपचार चाहिए? 24×7 AI चैट खोलें',
+    mr: 'तात्काळ प्रथमोपचार हवे आहेत का? 24×7 AI चॅट उघडा',
+  },
 };
 
 export function translate(lang, text) {
