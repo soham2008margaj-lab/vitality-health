@@ -1,5 +1,6 @@
 import { Building2, CalendarCheck, MapPin, Star, Stethoscope } from 'lucide-react';
 import { useHealthStore } from '../hooks/useHealthStore';
+import { getFeeTierLabel } from '../utils/doctorFee';
 
 export default function DoctorCard({ doctor }) {
   const { navigate, roleView, tr } = useHealthStore();
@@ -42,7 +43,9 @@ export default function DoctorCard({ doctor }) {
           </p>
           <p className="flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span>{tr(doctor.location)} · ₹{doctor.fee}</span>
+            <span>
+              {tr(doctor.location)} · <strong className="text-[#0B5ED7]">₹{doctor.fee}</strong> ({tr(getFeeTierLabel(doctor.rating))})
+            </span>
           </p>
         </div>
 

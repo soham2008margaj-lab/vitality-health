@@ -787,6 +787,35 @@ const DICT = {
   Light: { hi: 'लाइट', mr: 'लाइट' },
   'Dark Mode': { hi: 'डार्क मोड', mr: 'डार्क मोड' },
   'Light Mode': { hi: 'लाइट मोड', mr: 'लाइट मोड' },
+  'Consultation Payment (Demo Checkout)': {
+    hi: 'परामर्श शुल्क भुगतान (डेमो चेकआउट)',
+    mr: 'सल्लामसलत शुल्क पेमेंट (डेमो चेकआउट)',
+  },
+  'Booking fee scales with doctor review stars': {
+    hi: 'बुकिंग शुल्क डॉक्टर की समीक्षा (स्टार रेटिंग) के अनुसार तय होता है',
+    mr: 'बुकिंग शुल्क डॉक्टरांच्या स्टार रेटिंगनुसार ठरते',
+  },
+  'Top-Rated Specialist': { hi: 'शीर्ष-रेटेड विशेषज्ञ', mr: 'सर्वोत्तम-रेटेड तज्ज्ञ' },
+  'Highly Rated': { hi: 'उच्च रेटिंग प्राप्त', mr: 'उच्च रेटिंग' },
+  'Standard Care': { hi: 'मानक सेवा', mr: 'मानक सेवा' },
+  'Accessible Care': { hi: 'सुलभ सेवा', mr: 'सुलभ सेवा' },
+  'Total Payable': { hi: 'कुल देय राशि', mr: 'एकूण देय रक्कम' },
+  UPI: { hi: 'यूपीआई (UPI)', mr: 'यूपीआय (UPI)' },
+  Card: { hi: 'कार्ड', mr: 'कार्ड' },
+  'Net Banking': { hi: 'नेट बैंकिंग', mr: 'नेट बँकिंग' },
+  'UPI ID (PhonePe / GPay / BHIM) *': {
+    hi: 'UPI आईडी (PhonePe / GPay / BHIM) *',
+    mr: 'UPI आयडी (PhonePe / GPay / BHIM) *',
+  },
+  'Card Number *': { hi: 'कार्ड नंबर *', mr: 'कार्ड क्रमांक *' },
+  'Expiry *': { hi: 'समाप्ति *', mr: 'अंतिम मुदत *' },
+  'Select Bank *': { hi: 'बैंक चुनें *', mr: 'बँक निवडा *' },
+  'Simulated demo payment only (no real money charged). Auto-refunded in demo if doctor rejects or you cancel.': {
+    hi: 'केवल डेमो भुगतान (कोई वास्तविक पैसा नहीं काटा जाता)। डॉक्टर द्वारा अस्वीकार या रद्द करने पर स्वतः रिफंड होता है।',
+    mr: 'फक्त डेमो पेमेंट (प्रत्यक्ष पैसे कापले जात नाहीत). डॉक्टरांनी नाकारल्यास किंवा रद्द केल्यास आपोआप रिफंड होते.',
+  },
+  Pay: { hi: 'भुगतान करें', mr: 'पैसे भरा' },
+  'Payment Paid (Demo)': { hi: 'भुगतान पूर्ण (डेमो)', mr: 'पेमेंट पूर्ण (डेमो)' },
 };
 
 export function translate(lang, text) {

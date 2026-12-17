@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Building2, CalendarCheck, Clock, Coffee, Languages, MapPin, Star, Stethoscope } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { useHealthStore } from '../hooks/useHealthStore';
+import { getFeeTierLabel } from '../utils/doctorFee';
 import { generateHourlySchedule } from '../utils/slotGenerator';
 
 export default function DoctorProfilePage() {
@@ -94,10 +95,10 @@ export default function DoctorProfilePage() {
                 </p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3.5 text-xs">
-                <p className="font-semibold text-slate-500">City &amp; Consultation Fee</p>
+                <p className="font-semibold text-slate-500">City &amp; Consultation Fee ({doctor.rating}★)</p>
                 <p className="mt-1 flex items-center gap-1.5 font-bold text-slate-900">
                   <MapPin className="h-4 w-4 text-[#0B5ED7]" />
-                  {doctor.location} · ₹{doctor.fee} (OPD)
+                  {tr(doctor.location)} · ₹{doctor.fee} ({tr(getFeeTierLabel(doctor.rating))})
                 </p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3.5 text-xs sm:col-span-2">

@@ -182,6 +182,11 @@ export default function DoctorApprovalPanel({ doctorId }) {
                       <Clock className="h-3.5 w-3.5 text-[#0D9488]" />
                       Reason: {apt.reason}
                     </p>
+                    {apt.paidAmount && (
+                      <p className="font-semibold text-emerald-700">
+                        Paid: ₹{apt.paidAmount} ({apt.paymentMethod || 'Demo'})
+                      </p>
+                    )}
                   </div>
 
                   {/* Optional Decision Note & Quick Reasons */}

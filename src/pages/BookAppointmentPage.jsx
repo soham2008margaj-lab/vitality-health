@@ -5,18 +5,24 @@ import {
   CheckCircle2,
   Clock,
   Coffee,
+  CreditCard,
   HeartHandshake,
+  Landmark,
   LocateFixed,
   MapPin,
+  ShieldCheck,
+  Smartphone,
   Sparkles,
   Star,
   Stethoscope,
+  Wallet,
 } from 'lucide-react';
 import FormAlert from '../components/FormAlert';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import { LOCATIONS, SPECIALIZATIONS } from '../data/mockData';
 import { useHealthStore } from '../hooks/useHealthStore';
+import { getFeeTierLabel } from '../utils/doctorFee';
 import { CITY_COORDS, distanceKm, formatDistance } from '../utils/geoDistance';
 import { generateHourlySchedule } from '../utils/slotGenerator';
 
@@ -52,6 +58,12 @@ export default function BookAppointmentPage() {
   const [reason, setReason] = useState('');
   const [needsTransport, setNeedsTransport] = useState(false);
   const [transportAddress, setTransportAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
+  const [upiId, setUpiId] = useState('suresh@okicici');
+  const [cardNumber, setCardNumber] = useState('4532 8810 4412 9042');
+  const [cardExpiry, setCardExpiry] = useState('09/29');
+  const [cardCvv, setCardCvv] = useState('123');
+  const [bankName, setBankName] = useState('State Bank of India');
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
@@ -240,6 +252,29 @@ export default function BookAppointmentPage() {
       setError('Please choose an available time slot.');
       return;
     }
+
+    let paymentDetails = '';
+    if (paymentMethod === 'UPI') {
+      if (!upiId.trim().includes('@') || upiId.trim().length < 5) {
+        setError('Please enter a valid UPI ID (e.g., name@okicici) to pay the booking fee.');
+        return;
+      }
+      paymentDetails = upiId.trim();
+    } else if (paymentMethod === 'Card') {
+      const cardDigits = cardNumber.replace(/\D/g, '');
+      if (cardDigits.length < 12) {
+        setError('Please enter a valid 16-digit card number (demo).');
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(cardExpiry.trim()) || cardCvv.replace(/\D/g, '').length < 3) {
+        setError('Please enter valid Card Expiry (MM/YY) and 3-digit CVV.');
+        return;
+      }
+      paymentDetails = `•••• ${cardDigits.slice(-4)}`;
+    } else {
+      paymentDetails = bankName;
+    }
+
     const res = bookAppointment({
       doctorId: activeDoctor.id,
       date,
@@ -249,6 +284,9 @@ export default function BookAppointmentPage() {
       reason,
       needsTransport,
       transportAddress,
+      paymentMethod,
+      paymentDetails,
+      paymentConfirmed: true,
     });
     if (!res.ok) {
       setError(res.error);
@@ -344,6 +382,14 @@ export default function BookAppointmentPage() {
                 <p className="text-xs text-slate-500">Patient</p>
                 <p className="font-bold text-slate-900">{confirmedBooking.patientName}</p>
                 <p className="text-xs text-slate-500">{confirmedBooking.patientPhone}</p>
+              </div>
+              <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs">
+                <p className="font-bold text-emerald-900">
+                  {tr('Payment Paid (Demo)')}: ₹{confirmedBooking.paidAmount} · {confirmedBooking.paymentMethod}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-emerald-700">
+                  Transaction Ref: {confirmedBooking.transactionId} · {confirmedBooking.paymentStatus}
+                </p>
               </div>
             </div>
 
@@ -486,7 +532,7 @@ export default function BookAppointmentPage() {
                             )}
                           </div>
                           <p className="mt-0.5 truncate text-[11px] font-semibold text-[#0B5ED7]">
-                            {tr(doc.specialization)} · ₹{doc.fee}
+                            {tr(doc.specialization)} · ₹{doc.fee} ({doc.rating}★)
                           </p>
                           <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
                             <span className="truncate">{doc.facilityName}</span>
@@ -649,26 +695,162 @@ export default function BookAppointmentPage() {
                 )}
               </div>
 
+              {/* Simulated Payment Checkout (Required to Book Appointment) */}
+              <div className="glass-inset space-y-4 rounded-2xl border-blue-200/80 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B5ED7]">
+                      <Wallet className="h-4 w-4" />
+                      {tr('Consultation Payment (Demo Checkout)')}
+                    </span>
+                    <p className="mt-0.5 text-[11px] text-slate-600">
+                      {tr('Booking fee scales with doctor review stars')} ({activeDoctor.rating}★ · {tr(getFeeTierLabel(activeDoctor.rating))})
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10px] font-bold text-slate-500 uppercase">{tr('Total Payable')}</p>
+                    <p className="font-display text-2xl font-extrabold text-[#0B5ED7]">
+                      ₹{activeDoctor.fee}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Payment Method Tabs */}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'UPI', label: 'UPI', icon: Smartphone },
+                    { id: 'Card', label: 'Card', icon: CreditCard },
+                    { id: 'Net Banking', label: 'Net Banking', icon: Landmark },
+                  ].map((m) => {
+                    const Icon = m.icon;
+                    const active = paymentMethod === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setPaymentMethod(m.id)}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                          active
+                            ? 'border-[#0B5ED7] bg-blue-50 text-[#0B5ED7] ring-1 ring-[#0B5ED7]'
+                            : 'border-slate-200 bg-white/85 text-slate-700 hover:border-blue-300'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span>{tr(m.label)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {paymentMethod === 'UPI' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {tr('UPI ID (PhonePe / GPay / BHIM) *')}
+                    </label>
+                    <input
+                      type="text"
+                      value={upiId}
+                      onChange={(e) => setUpiId(e.target.value)}
+                      placeholder="name@okicici"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0B5ED7]"
+                    />
+                  </div>
+                )}
+
+                {paymentMethod === 'Card' && (
+                  <div className="grid gap-3 sm:grid-cols-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-slate-700">{tr('Card Number *')}</label>
+                      <input
+                        type="text"
+                        maxLength={19}
+                        value={cardNumber}
+                        onChange={(e) =>
+                          setCardNumber(
+                            e.target.value
+                              .replace(/\D/g, '')
+                              .slice(0, 16)
+                              .replace(/(\d{4})(?=\d)/g, '$1 ')
+                          )
+                        }
+                        placeholder="4532 8810 4412 9042"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#0B5ED7]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700">{tr('Expiry *')}</label>
+                      <input
+                        type="text"
+                        maxLength={5}
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        placeholder="MM/YY"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#0B5ED7]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700">CVV *</label>
+                      <input
+                        type="password"
+                        maxLength={3}
+                        value={cardCvv}
+                        onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, ''))}
+                        placeholder="123"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#0B5ED7]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {paymentMethod === 'Net Banking' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">{tr('Select Bank *')}</label>
+                    <select
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold outline-none focus:border-[#0B5ED7]"
+                    >
+                      <option>State Bank of India</option>
+                      <option>HDFC Bank</option>
+                      <option>ICICI Bank</option>
+                      <option>Axis Bank</option>
+                      <option>Bank of Maharashtra</option>
+                    </select>
+                  </div>
+                )}
+
+                <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                  {tr('Simulated demo payment only (no real money charged). Auto-refunded in demo if doctor rejects or you cancel.')}
+                </p>
+              </div>
+
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B5ED7] py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#094BB0]"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B5ED7] py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#094BB0]"
               >
                 <CalendarCheck className="h-4 w-4" />
-                {tr('Confirm Simulated Appointment')}
+                {tr('Pay')} ₹{activeDoctor.fee} &amp; {tr('Confirm Simulated Appointment')}
               </button>
             </form>
 
             {/* Right Summary + Appointment History */}
             <div className="space-y-6 lg:col-span-5">
               <div className="glass-card rounded-2xl p-5">
-                <p className="text-xs font-bold text-[#0B5ED7] uppercase">{tr('Selected Specialist')}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#0B5ED7] uppercase">{tr('Selected Specialist')}</p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                    <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                    {activeDoctor.rating} ★
+                  </span>
+                </div>
                 <h3 className="mt-1 font-display text-lg font-bold text-slate-900">{activeDoctor.name}</h3>
                 <p className="text-xs font-semibold text-slate-600">
                   {tr(activeDoctor.specialization)} · {activeDoctor.facilityName}
                 </p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
                   <MapPin className="h-3.5 w-3.5" />
-                  {tr(activeDoctor.location)} · ₹{activeDoctor.fee}
+                  {tr(activeDoctor.location)} · <strong className="text-[#0B5ED7]">₹{activeDoctor.fee}</strong> ({tr(getFeeTierLabel(activeDoctor.rating))})
                 </p>
               </div>
 
@@ -686,6 +868,11 @@ export default function BookAppointmentPage() {
                       <p className="mt-1 text-xs text-slate-600">
                         {apt.date} at {apt.slot} · {apt.facilityName}
                       </p>
+                      {apt.paidAmount && (
+                        <p className="mt-1 text-[11px] font-semibold text-emerald-700">
+                          ₹{apt.paidAmount} · {apt.paymentStatus || 'Paid (Demo)'} ({apt.paymentMethod})
+                        </p>
+                      )}
                       {apt.decisionNote && (
                         <p className="mt-1 text-[11px] font-medium text-slate-500">
                           Doctor Note: {apt.decisionNote}

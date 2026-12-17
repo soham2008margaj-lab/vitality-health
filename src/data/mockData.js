@@ -1,4 +1,5 @@
 import { generateHourlySchedule } from '../utils/slotGenerator';
+import { calculateFeeFromRating } from '../utils/doctorFee';
 
 export const LOCATIONS = ['Pune', 'Mumbai', 'Bengaluru', 'Delhi', 'Hyderabad'];
 
@@ -147,7 +148,11 @@ export const HOSPITALS_AND_CLINICS = [
 
 function withHourlySlots(doc) {
   const { slots } = generateHourlySchedule(doc.schedule);
-  return { ...doc, slots };
+  return {
+    ...doc,
+    fee: calculateFeeFromRating(doc.rating),
+    slots,
+  };
 }
 
 export const DOCTORS = [
@@ -289,8 +294,8 @@ export const DOCTORS = [
     facilityName: 'Arogya Seva Polyclinic',
     location: 'Bengaluru',
     languages: ['English', 'Malayalam', 'Kannada'],
-    fee: 420,
-    rating: 4.8,
+    fee: 400,
+    rating: 4.6,
     availability: 'Tomorrow',
     bio: 'Child wellness specialist supporting developmental screenings and pediatric respiratory care.',
     schedule: { startHour: 10, endHour: 18, hasLunch: true, lunchStartHour: 13, lunchEndHour: 14, blockedHours: [] },
@@ -326,7 +331,7 @@ export const DOCTORS = [
     location: 'Pune',
     languages: ['English', 'Marathi', 'Hindi'],
     fee: 400,
-    rating: 4.7,
+    rating: 4.6,
     availability: 'Today',
     bio: 'ENT specialist treating sinusitis, hearing evaluations, vertigo balance disorders, and pediatric throat infections.',
     schedule: { startHour: 10, endHour: 18, hasLunch: true, lunchStartHour: 14, lunchEndHour: 15, blockedHours: [] },
@@ -451,8 +456,8 @@ export const DOCTORS = [
     facilityName: 'Janata Janardan Memorial Hospital',
     location: 'Delhi',
     languages: ['English', 'Hindi', 'Bengali'],
-    fee: 800,
-    rating: 4.9,
+    fee: 900,
+    rating: 5.0,
     availability: 'Today',
     bio: 'Medical oncologist providing cancer screening, treatment coordination, blood support planning, and palliative family care.',
     schedule: { startHour: 9, endHour: 16, hasLunch: true, lunchStartHour: 13, lunchEndHour: 14, blockedHours: [] },
@@ -469,8 +474,8 @@ export const DOCTORS = [
     facilityName: 'Lilavati Welfare Medical Centre',
     location: 'Mumbai',
     languages: ['English', 'Hindi', 'Marathi', 'Gujarati'],
-    fee: 350,
-    rating: 4.7,
+    fee: 300,
+    rating: 4.5,
     availability: 'Today',
     bio: 'Dental surgeon providing preventive oral checkups, root canal care, pediatric dental camps, and senior denture support.',
     schedule: { startHour: 10, endHour: 18, hasLunch: true, lunchStartHour: 14, lunchEndHour: 15, blockedHours: [] },
@@ -643,6 +648,10 @@ export const INITIAL_APPOINTMENTS = [
     patientPhone: '+91 98231 77420',
     reason: 'Chest discomfort screening & ECG review',
     status: 'Pending Approval',
+    paidAmount: 800,
+    paymentMethod: 'UPI (Demo)',
+    paymentStatus: 'Paid (Demo)',
+    transactionId: 'PAY-842190',
     createdAt: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
     responseDeadline: new Date(Date.now() + 26 * 60 * 1000).toISOString(),
     decisionNote: '',
@@ -660,6 +669,10 @@ export const INITIAL_APPOINTMENTS = [
     patientPhone: '+91 98220 44110',
     reason: 'Routine blood pressure & ECG follow-up',
     status: 'Confirmed',
+    paidAmount: 800,
+    paymentMethod: 'Card (Demo)',
+    paymentStatus: 'Paid (Demo)',
+    transactionId: 'PAY-739104',
     createdAt: '2026-12-08T10:15:00Z',
   },
   {
@@ -675,6 +688,10 @@ export const INITIAL_APPOINTMENTS = [
     patientPhone: '+91 98220 44110',
     reason: 'Seasonal fever consultation',
     status: 'Completed',
+    paidAmount: 650,
+    paymentMethod: 'UPI (Demo)',
+    paymentStatus: 'Paid (Demo)',
+    transactionId: 'PAY-610293',
     createdAt: '2026-12-06T14:30:00Z',
   },
 ];

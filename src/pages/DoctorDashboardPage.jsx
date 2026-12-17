@@ -458,6 +458,11 @@ export default function DoctorDashboardPage() {
                     <p className="mt-1 text-xs text-slate-600">
                       Phone: {apt.patientPhone} · Note: {apt.reason}
                     </p>
+                    {apt.paidAmount && (
+                      <p className="mt-1 text-[11px] font-semibold text-emerald-700">
+                        Fee: ₹{apt.paidAmount} · {apt.paymentStatus || 'Paid (Demo)'}
+                      </p>
+                    )}
                   </div>
 
                   {['Confirmed', 'Accepted'].includes(apt.status) && (

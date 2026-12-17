@@ -10,9 +10,10 @@ import {
   INITIAL_VOLUNTEER_TASKS,
 } from '../data/mockData';
 import { generateHourlySchedule } from '../utils/slotGenerator';
+import { calculateFeeFromRating } from '../utils/doctorFee';
 import { translate } from '../i18n/translations';
 
-const STORAGE_KEY = 'vitality_health_demo_v4';
+const STORAGE_KEY = 'vitality_health_demo_v5';
 
 const DEFAULT_USER = {
   name: 'Suresh Kulkarni',
@@ -157,6 +158,9 @@ export function HealthStoreProvider({ children }) {
     reason,
     needsTransport = false,
     transportAddress = '',
+    paymentMethod = 'UPI',
+    paymentDetails = '',
+    paymentConfirmed = false,
   }) => {
     if (roleView === 'doctor') {
       return {
@@ -167,6 +171,13 @@ export function HealthStoreProvider({ children }) {
 
     const doctor = doctors.find((d) => d.id === doctorId);
     if (!doctor) return { ok: false, error: 'Selected doctor was not found.' };
+
+    if (!paymentConfirmed) {
+      return {
+        ok: false,
+        error: `Please complete the simulated consultation payment of ₹${doctor.fee} before booking.`,
+      };
+    }
 
     const duplicate = appointments.find(
       (a) =>
@@ -182,7 +193,9 @@ export function HealthStoreProvider({ children }) {
       };
     }
 
+    const feeAmount = doctor.fee ?? calculateFeeFromRating(doctor.rating);
     const nowMs = Date.now();
+    const txId = `PAY-${String(nowMs).slice(-6)}`;
     const newApt = {
       id: `APT-${2043 + appointments.length}`,
       doctorId: doctor.id,
@@ -196,6 +209,10 @@ export function HealthStoreProvider({ children }) {
       patientPhone: patientPhone.trim(),
       reason: reason.trim() || 'General consultation',
       status: 'Pending Approval',
+      paidAmount: feeAmount,
+      paymentMethod: `${paymentMethod}${paymentDetails ? ` (${paymentDetails})` : ''} (Demo)`,
+      paymentStatus: 'Paid (Demo)',
+      transactionId: txId,
       createdAt: new Date(nowMs).toISOString(),
       responseDeadline: new Date(nowMs + 30 * 60 * 1000).toISOString(),
       decisionNote: '',
@@ -222,13 +239,22 @@ export function HealthStoreProvider({ children }) {
       setVolunteerTasks((prev) => [linkedTask, ...prev]);
     }
 
-    notify(`Booking ${newApt.id} sent! Doctor can accept or reject within 30 minutes.`);
+    notify(`Paid ₹${feeAmount} (${txId}) & sent booking ${newApt.id}!`);
     return { ok: true, appointment: newApt };
   };
 
   const updateAppointmentStatus = (appointmentId, status) => {
     setAppointments((prev) =>
-      prev.map((a) => (a.id === appointmentId ? { ...a, status } : a))
+      prev.map((a) =>
+        a.id === appointmentId
+          ? {
+              ...a,
+              status,
+              paymentStatus:
+                status === 'Cancelled' && a.paidAmount ? 'Refunded (Demo)' : a.paymentStatus,
+            }
+          : a
+      )
     );
     notify(`Appointment ${appointmentId} updated to ${status}.`, 'info');
   };
@@ -245,7 +271,12 @@ export function HealthStoreProvider({ children }) {
       setAppointments((prev) =>
         prev.map((a) =>
           a.id === appointmentId && a.status === 'Pending Approval'
-            ? { ...a, status: 'Expired', decisionNote: '30-minute doctor response window elapsed.' }
+            ? {
+                ...a,
+                status: 'Expired',
+                paymentStatus: a.paidAmount ? 'Refunded (Demo)' : a.paymentStatus,
+                decisionNote: '30-minute doctor response window elapsed.',
+              }
             : a
         )
       );
@@ -260,7 +291,7 @@ export function HealthStoreProvider({ children }) {
       note.trim() ||
       (nextStatus === 'Accepted'
         ? 'Accepted by doctor within 30-minute response window.'
-        : 'Declined by doctor; slot released.');
+        : 'Declined by doctor; slot released & demo fee refunded.');
 
     setAppointments((prev) =>
       prev.map((a) =>
@@ -268,6 +299,8 @@ export function HealthStoreProvider({ children }) {
           ? {
               ...a,
               status: nextStatus,
+              paymentStatus:
+                nextStatus === 'Rejected' && a.paidAmount ? 'Refunded (Demo)' : a.paymentStatus,
               decisionNote: cleanNote,
               respondedAt: new Date().toISOString(),
             }
@@ -277,7 +310,7 @@ export function HealthStoreProvider({ children }) {
     notify(
       nextStatus === 'Accepted'
         ? `Appointment ${appointmentId} accepted!`
-        : `Appointment ${appointmentId} rejected — 1h slot released.`,
+        : `Appointment ${appointmentId} rejected — 1h slot released & demo fee refunded.`,
       nextStatus === 'Accepted' ? 'success' : 'info'
     );
     return { ok: true };
@@ -299,6 +332,7 @@ export function HealthStoreProvider({ children }) {
             return {
               ...a,
               status: 'Expired',
+              paymentStatus: a.paidAmount ? 'Refunded (Demo)' : a.paymentStatus,
               decisionNote: '30-minute response window expired automatically.',
             };
           }
@@ -576,7 +610,7 @@ export function HealthStoreProvider({ children }) {
         facilityName: 'Vitality Partner Hospital',
         location,
         languages: ['English', 'Hindi'],
-        fee: 500,
+        fee: calculateFeeFromRating(4.8),
         rating: 4.8,
         availability: 'Today',
         bio: `Verified specialist logged into Vitality Doctor Hub (${cleanCertNo}).`,

@@ -175,6 +175,12 @@ export default function UserDashboardPage() {
                 <p className="mt-1 text-xs text-slate-600">
                   {apt.date} at {apt.slot} · {apt.reason}
                 </p>
+                {apt.paidAmount && (
+                  <p className="mt-1 text-[11px] font-semibold text-emerald-700">
+                    ₹{apt.paidAmount} · {apt.paymentStatus || 'Paid (Demo)'}
+                    {apt.transactionId ? ` · ${apt.transactionId}` : ''}
+                  </p>
+                )}
                 {apt.decisionNote && (
                   <p className="mt-1 text-[11px] font-medium text-[#0F766E]">
                     Update: {apt.decisionNote}
