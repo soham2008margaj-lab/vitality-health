@@ -1,35 +1,40 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Bot,
   CheckCircle2,
   Clock,
   HeartPulse,
+  KeyRound,
   PhoneCall,
   RotateCcw,
   Send,
   Siren,
-  Stethoscope,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { useHealthStore } from '../hooks/useHealthStore';
+import { generateHealthAssistantReply } from '../utils/aiProvider';
 import { EMERGENCY_QUICK_PROMPTS, getFirstAidGuidance } from '../utils/firstAidAi';
+
+const SESSION_KEY_STORAGE = 'vitality_session_gemini_key';
 
 const WELCOME_BY_LANG = {
   en: {
     greeting:
-      'Hello, I am Vitality 24×7 First-Aid AI. Tell me what emergency or symptom the patient is having right now, or tap a quick condition above for immediate steps while reaching a hospital.',
-    placeholder: 'Describe emergency (e.g. chest pain, burn, bleeding)...',
+      'Hello! I am Vitality 24×7 AI Assistant. Ask me about symptoms for quick primary remedies (e.g. fever, cold, stomach upset), emergency first aid, or how to navigate Vitality (book a doctor, find nearest hospitals, blood donors, or medical aid).',
+    placeholder: 'Ask a symptom or how to use Vitality (e.g. "I have fever")...',
   },
   hi: {
     greeting:
-      'नमस्ते, मैं Vitality 24×7 प्राथमिक उपचार AI हूँ। रोगी को अभी क्या समस्या है लिखें या अस्पताल पहुंचने से पहले तुरंत मदद के लिए ऊपर बटन चुनें।',
-    placeholder: 'आपातकाल लिखें (जैसे सीने में दर्द, जलना, खून)...',
+      'नमस्ते! मैं Vitality 24×7 AI सहायक हूँ। आप मुझसे बुखार, सर्दी, पेट दर्द के प्राथमिक उपाय, आपातकालीन प्राथमिक उपचार या वेबसाइट पर डॉक्टर/अस्पताल/रक्तदाता खोजने के बारे में पूछ सकते हैं।',
+    placeholder: 'लक्षण या मदद लिखें (जैसे "मुझे बुखार है", "डॉक्टर बुक करें")...',
   },
   mr: {
     greeting:
-      'नमस्कार, मी Vitality 24×7 प्रथमोपचार AI आहे. रुग्णाला सध्या काय त्रास होत आहे ते लिहा किंवा रुग्णालयात पोहोचेपर्यंतच्या तात्काळ मदतीसाठी वरील पर्याय निवडा.',
-    placeholder: 'तातडीची समस्या लिहा (उदा. छातीत दुखणे, भाजणे)...',
+      'नमस्कार! मी Vitality 24×7 AI सहाय्यक आहे. तुम्ही मला ताप, सर्दी, पोटदुखीचे प्राथमिक उपाय, तातडीचा प्रथमोपचार किंवा वेबसाइटवर डॉक्टर/रुग्णालय/रक्तदाता कसे शोधायचे ते विचारू शकता.',
+    placeholder: 'लक्षणे किंवा मदत लिहा (उदा. "मला ताप आहे", "डॉक्टर बुक करा")...',
   },
 };
 
@@ -58,9 +63,32 @@ export default function EmergencyAiChat() {
   ]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  const [keyDrawerOpen, setKeyDrawerOpen] = useState(false);
+  const [sessionApiKey, setSessionApiKey] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(SESSION_KEY_STORAGE) || '';
+    } catch {
+      return '';
+    }
+  });
   const scrollRef = useRef(null);
 
-  const sendQuery = (rawText) => {
+  const hasConfiguredKey = Boolean(sessionApiKey.trim() || import.meta.env.VITE_GEMINI_API_KEY);
+
+  const handleSaveSessionKey = (nextVal) => {
+    setSessionApiKey(nextVal);
+    try {
+      if (nextVal.trim()) {
+        window.sessionStorage.setItem(SESSION_KEY_STORAGE, nextVal.trim());
+      } else {
+        window.sessionStorage.removeItem(SESSION_KEY_STORAGE);
+      }
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  };
+
+  const sendQuery = async (rawText) => {
     const text = String(rawText || '').trim();
     if (!text) return;
 
@@ -76,19 +104,17 @@ export default function EmergencyAiChat() {
     setInput('');
     setTyping(true);
 
-    setTimeout(() => {
-      const guidance = getFirstAidGuidance(text, safeLang);
-      const aiMsg = {
-        id: `a-${Date.now()}`,
-        sender: 'ai',
-        type: 'guidance',
-        guidance,
-        queryText: text,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-      setMessages((prev) => [...prev, aiMsg]);
-      setTyping(false);
-    }, 280);
+    const guidance = await generateHealthAssistantReply(text, safeLang, sessionApiKey);
+    const aiMsg = {
+      id: `a-${Date.now()}`,
+      sender: 'ai',
+      type: 'guidance',
+      guidance,
+      queryText: text,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+    setMessages((prev) => [...prev, aiMsg]);
+    setTyping(false);
   };
 
   useEffect(() => {
@@ -121,9 +147,9 @@ export default function EmergencyAiChat() {
     setTyping(false);
   };
 
-  const handleBookSpecialist = (specialist) => {
+  const handleNavigateSite = (page, params = {}) => {
     setAiChatOpen(false);
-    navigate('book-appointment', { specialization: specialist });
+    navigate(page, params);
   };
 
   const handleTriggerSos = () => {
@@ -193,6 +219,19 @@ export default function EmergencyAiChat() {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                onClick={() => setKeyDrawerOpen((v) => !v)}
+                title={tr('Live AI API Key (Session Only)')}
+                aria-label={tr('Live AI API Key (Session Only)')}
+                className={`rounded-xl p-2 text-white transition ${
+                  hasConfiguredKey
+                    ? 'bg-emerald-400/30 ring-1 ring-emerald-200/70 hover:bg-emerald-400/40'
+                    : 'bg-white/15 hover:bg-white/25'
+                }`}
+              >
+                <KeyRound className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={handleReset}
                 title={tr('New Chat')}
                 aria-label={tr('New Chat')}
@@ -212,6 +251,42 @@ export default function EmergencyAiChat() {
             </div>
           </div>
 
+          {/* Optional Session-Only Live AI Key Drawer */}
+          {keyDrawerOpen && (
+            <div className="border-b border-slate-200/70 bg-slate-50/90 px-3.5 py-2.5 text-[11px] dark:border-slate-700/70 dark:bg-slate-900/80">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 font-bold text-slate-800 dark:text-slate-100">
+                  <Sparkles className="h-3.5 w-3.5 text-[#0D9488]" />
+                  {tr('Live Gemini Key (Browser Session Only)')}
+                </span>
+                <span className="text-[10px] font-semibold text-slate-500">
+                  {hasConfiguredKey ? tr('Key Loaded') : tr('Using Local 24×7 Engine')}
+                </span>
+              </div>
+              <div className="mt-1.5 flex gap-1.5">
+                <input
+                  type="password"
+                  value={sessionApiKey}
+                  onChange={(e) => handleSaveSessionKey(e.target.value)}
+                  placeholder="Paste API key (stored in session only, never uploaded)"
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-[#0B5ED7] dark:border-slate-700 dark:bg-slate-800"
+                />
+                {sessionApiKey && (
+                  <button
+                    type="button"
+                    onClick={() => handleSaveSessionKey('')}
+                    className="rounded-lg border border-slate-200 px-2 py-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">
+                {tr('Auto-falls back to built-in 24×7 health engine if API fails or is offline.')}
+              </p>
+            </div>
+          )}
+
           {/* Safety Disclaimer & Direct SOS Bar */}
           <div className="flex items-center justify-between gap-2 border-b border-red-200/70 bg-red-50/90 px-3.5 py-2 text-[11px] text-red-900 dark:border-red-900/50 dark:bg-red-950/60 dark:text-red-200">
             <span className="flex items-center gap-1.5 font-semibold">
@@ -230,7 +305,7 @@ export default function EmergencyAiChat() {
           {/* Quick Condition Chips */}
           <div className="border-b border-slate-200/70 px-3 py-2.5 dark:border-slate-700/60">
             <p className="mb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-              {tr('Quick Emergency Conditions')}
+              {tr('Quick Health & Site Topics')}
             </p>
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               {EMERGENCY_QUICK_PROMPTS.map((item) => (
@@ -276,18 +351,23 @@ export default function EmergencyAiChat() {
                 );
               }
 
-              // Structured AI First-Aid Guidance Card (re-renders smoothly on language switch if needed via stored query or current guidance)
               const g =
-                msg.queryText && msg.guidance?.protocolId !== 'general'
-                  ? getFirstAidGuidance(msg.queryText, safeLang)
-                  : msg.guidance;
+                msg.guidance?.source === 'live'
+                  ? msg.guidance
+                  : msg.queryText
+                    ? { ...getFirstAidGuidance(msg.queryText, safeLang), source: msg.guidance?.source || 'local' }
+                    : msg.guidance;
 
               const badgeStyle =
                 g.severity === 'critical'
                   ? 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-800'
                   : g.severity === 'urgent'
                     ? 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800'
-                    : 'bg-blue-50 text-[#0B5ED7] ring-blue-200 dark:bg-blue-950/60 dark:text-sky-300 dark:ring-blue-800';
+                    : g.severity === 'primary'
+                      ? 'bg-teal-50 text-[#0D9488] ring-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-800'
+                      : 'bg-blue-50 text-[#0B5ED7] ring-blue-200 dark:bg-blue-950/60 dark:text-sky-300 dark:ring-blue-800';
+
+              const showProminentSos = g.severity === 'critical' || g.severity === 'urgent';
 
               return (
                 <div key={msg.id} className="flex items-start gap-2">
@@ -296,29 +376,40 @@ export default function EmergencyAiChat() {
                   </div>
                   <div className="glass-card w-full max-w-[90%] space-y-2.5 rounded-2xl rounded-tl-sm p-3.5 text-xs">
                     <div>
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ring-1 ${badgeStyle}`}
-                      >
-                        {g.severityText}
-                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ring-1 ${badgeStyle}`}
+                        >
+                          {g.severityText}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          {g.source === 'live' ? tr('Live Gemini AI') : tr('24×7 Care Engine')}
+                        </span>
+                      </div>
                       <h3 className="mt-1.5 font-display text-sm font-extrabold text-slate-900">
                         {g.title}
                       </h3>
-                      <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{g.summary}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-700">{g.reply}</p>
                     </div>
 
-                    {/* Immediate First-Aid Steps */}
-                    <div className="glass-inset rounded-xl p-2.5">
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-[#0D9488]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {tr('Immediate Steps Before Hospital')}
-                      </p>
-                      <ol className="space-y-1.5 pl-4 text-[11px] leading-relaxed text-slate-700 list-decimal">
-                        {g.steps.map((step, idx) => (
-                          <li key={idx}>{step}</li>
-                        ))}
-                      </ol>
-                    </div>
+                    {/* Primary Remedies / First-Aid Steps */}
+                    {g.steps?.length > 0 && (
+                      <div className="glass-inset rounded-xl p-2.5">
+                        <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-[#0D9488]">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {g.severity === 'primary'
+                            ? tr('Primary Advice & Care Steps')
+                            : g.severity === 'guide'
+                              ? tr('How I Can Help')
+                              : tr('Immediate Steps Before Hospital')}
+                        </p>
+                        <ol className="list-decimal space-y-1.5 pl-4 text-[11px] leading-relaxed text-slate-700">
+                          {g.steps.map((step, idx) => (
+                            <li key={idx}>{step}</li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
 
                     {/* Do Not Warnings */}
                     {g.doNot?.length > 0 && (
@@ -327,7 +418,7 @@ export default function EmergencyAiChat() {
                           <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                           {tr('Important Warnings (Do NOT)')}
                         </p>
-                        <ul className="space-y-1 pl-4 list-disc">
+                        <ul className="list-disc space-y-1 pl-4">
                           {g.doNot.map((warn, idx) => (
                             <li key={idx}>{warn}</li>
                           ))}
@@ -335,24 +426,33 @@ export default function EmergencyAiChat() {
                       </div>
                     )}
 
-                    {/* Action Footer */}
-                    <div className="flex flex-wrap gap-2 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={handleTriggerSos}
-                        className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-red-700"
-                      >
-                        <Siren className="h-3 w-3" />
-                        {tr('Trigger SOS Now')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleBookSpecialist(g.specialist)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#0B5ED7] px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#094BB0]"
-                      >
-                        <Stethoscope className="h-3 w-3" />
-                        {tr('Book')} {tr(g.specialist)}
-                      </button>
+                    {/* Direct Website Navigation & SOS Actions */}
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {showProminentSos && (
+                        <button
+                          type="button"
+                          onClick={handleTriggerSos}
+                          className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-red-700"
+                        >
+                          <Siren className="h-3 w-3" />
+                          {tr('Trigger SOS Now')}
+                        </button>
+                      )}
+                      {g.navLinks?.map((link) => (
+                        <button
+                          key={link.page}
+                          type="button"
+                          onClick={() => handleNavigateSite(link.page, link.params)}
+                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
+                            link.kind === 'primary'
+                              ? 'bg-[#0B5ED7] text-white hover:bg-[#094BB0]'
+                              : 'border border-slate-200 bg-white/90 text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                          }`}
+                        >
+                          <span>{link.label}</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>

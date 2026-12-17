@@ -890,6 +890,34 @@ const DICT = {
     hi: 'तुरंत प्राथमिक उपचार चाहिए? 24×7 AI चैट खोलें',
     mr: 'तात्काळ प्रथमोपचार हवे आहेत का? 24×7 AI चॅट उघडा',
   },
+  'Quick Health & Site Topics': {
+    hi: 'त्वरित स्वास्थ्य और वेबसाइट विषय',
+    mr: 'त्वरित आरोग्य व वेबसाइट विषय',
+  },
+  'Primary Advice & Care Steps': {
+    hi: 'प्राथमिक सलाह और देखभाल के कदम',
+    mr: 'प्राथमिक सल्ला आणि काळजीच्या पायऱ्या',
+  },
+  'How I Can Help': {
+    hi: 'मैं कैसे मदद कर सकता हूँ',
+    mr: 'मी कशी मदत करू शकतो',
+  },
+  'Live AI API Key (Session Only)': {
+    hi: 'लाइव AI API कुंजी (केवल सत्र)',
+    mr: 'लाइव्ह AI API की (फक्त सेशन)',
+  },
+  'Live Gemini Key (Browser Session Only)': {
+    hi: 'लाइव Gemini कुंजी (केवल ब्राउज़र सत्र)',
+    mr: 'लाइव्ह Gemini की (फक्त ब्राउझर सेशन)',
+  },
+  'Key Loaded': { hi: 'कुंजी सक्रिय', mr: 'की सक्रिय' },
+  'Using Local 24×7 Engine': { hi: 'बिल्ट-इन 24×7 इंजन सक्रिय', mr: 'बिल्ट-इन 24×7 इंजिन सक्रिय' },
+  'Auto-falls back to built-in 24×7 health engine if API fails or is offline.': {
+    hi: 'API उपलब्ध न होने या ऑफलाइन होने पर यह स्वतः 24×7 स्वास्थ्य इंजन पर चलता है।',
+    mr: 'API उपलब्ध नसल्यास किंवा ऑफलाइन असल्यास ते आपोआप बिल्ट-इन 24×7 आरोग्य इंजिन वापरते.',
+  },
+  'Live Gemini AI': { hi: 'लाइव Gemini AI', mr: 'लाइव्ह Gemini AI' },
+  '24×7 Care Engine': { hi: '24×7 देखभाल इंजन', mr: '24×7 काळजी इंजिन' },
 };
 
 export function translate(lang, text) {
