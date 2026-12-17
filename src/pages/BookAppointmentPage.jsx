@@ -18,6 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import FormAlert from '../components/FormAlert';
+import GPayCheckoutModal from '../components/GPayCheckoutModal';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import { LOCATIONS, SPECIALIZATIONS } from '../data/mockData';
@@ -58,12 +59,10 @@ export default function BookAppointmentPage() {
   const [reason, setReason] = useState('');
   const [needsTransport, setNeedsTransport] = useState(false);
   const [transportAddress, setTransportAddress] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('UPI');
+  const [paymentMethod, setPaymentMethod] = useState('Google Pay (GPay)');
   const [upiId, setUpiId] = useState('suresh@okicici');
-  const [cardNumber, setCardNumber] = useState('4532 8810 4412 9042');
-  const [cardExpiry, setCardExpiry] = useState('09/29');
-  const [cardCvv, setCardCvv] = useState('123');
   const [bankName, setBankName] = useState('State Bank of India');
+  const [gpayModalOpen, setGpayModalOpen] = useState(false);
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
@@ -253,28 +252,22 @@ export default function BookAppointmentPage() {
       return;
     }
 
-    let paymentDetails = '';
-    if (paymentMethod === 'UPI') {
-      if (!upiId.trim().includes('@') || upiId.trim().length < 5) {
-        setError('Please enter a valid UPI ID (e.g., name@okicici) to pay the booking fee.');
-        return;
-      }
-      paymentDetails = upiId.trim();
-    } else if (paymentMethod === 'Card') {
-      const cardDigits = cardNumber.replace(/\D/g, '');
-      if (cardDigits.length < 12) {
-        setError('Please enter a valid 16-digit card number (demo).');
-        return;
-      }
-      if (!/^\d{2}\/\d{2}$/.test(cardExpiry.trim()) || cardCvv.replace(/\D/g, '').length < 3) {
-        setError('Please enter valid Card Expiry (MM/YY) and 3-digit CVV.');
-        return;
-      }
-      paymentDetails = `•••• ${cardDigits.slice(-4)}`;
-    } else {
-      paymentDetails = bankName;
+    if (takenSlots.includes(slot)) {
+      setError(`The ${slot} slot on ${date} is already booked. Please choose another slot.`);
+      return;
     }
 
+    if (!upiId.trim().includes('@') || upiId.trim().length < 5) {
+      setError('Please enter a valid Google Pay UPI ID (e.g., suresh@okicici).');
+      return;
+    }
+
+    // Open GPay PIN & Verification Checkout Modal
+    setGpayModalOpen(true);
+  };
+
+  const handleGpaySuccess = ({ transactionId, upiId: paidUpi, bankName: paidBank }) => {
+    setGpayModalOpen(false);
     const res = bookAppointment({
       doctorId: activeDoctor.id,
       date,
@@ -284,8 +277,8 @@ export default function BookAppointmentPage() {
       reason,
       needsTransport,
       transportAddress,
-      paymentMethod,
-      paymentDetails,
+      paymentMethod: `GPay · ${paidBank}`,
+      paymentDetails: `${paidUpi} · ${transactionId}`,
       paymentConfirmed: true,
     });
     if (!res.ok) {
@@ -695,120 +688,52 @@ export default function BookAppointmentPage() {
                 )}
               </div>
 
-              {/* Simulated Payment Checkout (Required to Book Appointment) */}
+              {/* Google Pay (GPay) Simulated Checkout */}
               <div className="glass-inset space-y-4 rounded-2xl border-blue-200/80 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B5ED7]">
-                      <Wallet className="h-4 w-4" />
-                      {tr('Consultation Payment (Demo Checkout)')}
+                    <span className="inline-flex items-center gap-2 text-xs font-extrabold text-[#1A73E8]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-slate-900 ring-1 ring-slate-200">
+                        <span className="text-[#4285F4]">G</span>
+                        <span className="text-[#EA4335]">P</span>
+                        <span className="text-[#FBBC05]">a</span>
+                        <span className="text-[#34A853]">y</span>
+                      </span>
+                      {tr('Pay with Google Pay (Demo)')}
                     </span>
-                    <p className="mt-0.5 text-[11px] text-slate-600">
+                    <p className="mt-1 text-[11px] text-slate-600">
                       {tr('Booking fee scales with doctor review stars')} ({activeDoctor.rating}★ · {tr(getFeeTierLabel(activeDoctor.rating))})
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-[10px] font-bold text-slate-500 uppercase">{tr('Total Payable')}</p>
-                    <p className="font-display text-2xl font-extrabold text-[#0B5ED7]">
+                    <p className="font-display text-2xl font-extrabold text-[#1A73E8]">
                       ₹{activeDoctor.fee}
                     </p>
                   </div>
                 </div>
 
-                {/* Payment Method Tabs */}
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'UPI', label: 'UPI', icon: Smartphone },
-                    { id: 'Card', label: 'Card', icon: CreditCard },
-                    { id: 'Net Banking', label: 'Net Banking', icon: Landmark },
-                  ].map((m) => {
-                    const Icon = m.icon;
-                    const active = paymentMethod === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setPaymentMethod(m.id)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                          active
-                            ? 'border-[#0B5ED7] bg-blue-50 text-[#0B5ED7] ring-1 ring-[#0B5ED7]'
-                            : 'border-slate-200 bg-white/85 text-slate-700 hover:border-blue-300'
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        <span>{tr(m.label)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {paymentMethod === 'UPI' && (
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
-                      {tr('UPI ID (PhonePe / GPay / BHIM) *')}
+                      {tr('Google Pay UPI ID *')}
                     </label>
                     <input
                       type="text"
                       value={upiId}
                       onChange={(e) => setUpiId(e.target.value)}
-                      placeholder="name@okicici"
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0B5ED7]"
+                      placeholder="suresh@okicici"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#1A73E8]"
                     />
                   </div>
-                )}
-
-                {paymentMethod === 'Card' && (
-                  <div className="grid gap-3 sm:grid-cols-4">
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-700">{tr('Card Number *')}</label>
-                      <input
-                        type="text"
-                        maxLength={19}
-                        value={cardNumber}
-                        onChange={(e) =>
-                          setCardNumber(
-                            e.target.value
-                              .replace(/\D/g, '')
-                              .slice(0, 16)
-                              .replace(/(\d{4})(?=\d)/g, '$1 ')
-                          )
-                        }
-                        placeholder="4532 8810 4412 9042"
-                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#0B5ED7]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">{tr('Expiry *')}</label>
-                      <input
-                        type="text"
-                        maxLength={5}
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        placeholder="MM/YY"
-                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#0B5ED7]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">CVV *</label>
-                      <input
-                        type="password"
-                        maxLength={3}
-                        value={cardCvv}
-                        onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, ''))}
-                        placeholder="123"
-                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#0B5ED7]"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {paymentMethod === 'Net Banking' && (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">{tr('Select Bank *')}</label>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {tr('Linked Bank Account')}
+                    </label>
                     <select
                       value={bankName}
                       onChange={(e) => setBankName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold outline-none focus:border-[#0B5ED7]"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold outline-none focus:border-[#1A73E8]"
                     >
                       <option>State Bank of India</option>
                       <option>HDFC Bank</option>
@@ -817,7 +742,7 @@ export default function BookAppointmentPage() {
                       <option>Bank of Maharashtra</option>
                     </select>
                   </div>
-                )}
+                </div>
 
                 <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
@@ -827,10 +752,14 @@ export default function BookAppointmentPage() {
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B5ED7] py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#094BB0]"
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#1A73E8] py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#1558B0]"
               >
-                <CalendarCheck className="h-4 w-4" />
-                {tr('Pay')} ₹{activeDoctor.fee} &amp; {tr('Confirm Simulated Appointment')}
+                <span className="inline-flex items-center rounded-md bg-white px-2 py-0.5 text-[11px] font-extrabold text-slate-900">
+                  G Pay
+                </span>
+                <span>
+                  {tr('Pay')} ₹{activeDoctor.fee} &amp; {tr('Confirm Simulated Appointment')}
+                </span>
               </button>
             </form>
 
@@ -904,6 +833,19 @@ export default function BookAppointmentPage() {
           </div>
         )}
       </div>
+
+      <GPayCheckoutModal
+        open={gpayModalOpen}
+        amount={activeDoctor.fee}
+        doctorName={activeDoctor.name}
+        doctorRating={activeDoctor.rating}
+        slot={slot}
+        date={date}
+        upiId={upiId}
+        bankName={bankName}
+        onClose={() => setGpayModalOpen(false)}
+        onSuccess={handleGpaySuccess}
+      />
     </div>
   );
 }

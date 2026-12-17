@@ -816,6 +816,28 @@ const DICT = {
   },
   Pay: { hi: 'भुगतान करें', mr: 'पैसे भरा' },
   'Payment Paid (Demo)': { hi: 'भुगतान पूर्ण (डेमो)', mr: 'पेमेंट पूर्ण (डेमो)' },
+  'Pay with Google Pay (Demo)': {
+    hi: 'Google Pay (GPay डेमो) से भुगतान करें',
+    mr: 'Google Pay (GPay डेमो) ने पेमेंट करा',
+  },
+  'Google Pay UPI ID *': { hi: 'Google Pay UPI आईडी *', mr: 'Google Pay UPI आयडी *' },
+  'Linked Bank Account': { hi: 'लिंक किया गया बैंक खाता', mr: 'जोडलेले बँक खाते' },
+  'Simulated UPI Payment · No real money charged': {
+    hi: 'सिमुलेटेड UPI भुगतान · कोई वास्तविक पैसा नहीं काटा जाता',
+    mr: 'सिम्युलेटेड UPI पेमेंट · प्रत्यक्ष पैसे कापले जात नाहीत',
+  },
+  'Paying To': { hi: 'भुगतान प्राप्तकर्ता', mr: 'पेमेंट प्राप्तकर्ता' },
+  'Enter 4-Digit GPay UPI PIN (Demo)': {
+    hi: '4-अंकीय GPay UPI पिन दर्ज करें (डेमो)',
+    mr: '4-अंकी GPay UPI पिन टाका (डेमो)',
+  },
+  'Fill Demo PIN (1234)': { hi: 'डेमो पिन भरें (1234)', mr: 'डेमो पिन भरा (1234)' },
+  'Processing Google Pay Payment...': {
+    hi: 'Google Pay भुगतान प्रक्रिया में है...',
+    mr: 'Google Pay पेमेंट प्रक्रिया सुरू आहे...',
+  },
+  'Paid via Google Pay!': { hi: 'Google Pay द्वारा भुगतान सफल!', mr: 'Google Pay ने पेमेंट यशस्वी!' },
+  'Confirming Appointment...': { hi: 'अपॉइंटमेंट की पुष्टि हो रही है...', mr: 'अपॉइंटमेंट निश्चित होत आहे...' },
 };
 
 export function translate(lang, text) {
