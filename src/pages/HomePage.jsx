@@ -466,7 +466,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => navigate('blood-donation')}
-              className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0B5ED7] shadow-xs transition hover:bg-blue-50"
+              className="cta-light-btn rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0B5ED7] shadow-xs transition hover:bg-blue-50"
             >
               {tr('Request Blood Aid')}
             </button>

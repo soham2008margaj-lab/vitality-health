@@ -14,7 +14,7 @@ export default function BrandLogo({ light = false, size = 'md' }) {
   return (
     <div className="flex items-center gap-3 shrink-0">
       <div
-        className={`flex ${boxSize} shrink-0 items-center justify-center rounded-2xl backdrop-blur-md shadow-sm ${
+        className={`brand-emblem-box flex ${boxSize} shrink-0 items-center justify-center rounded-2xl backdrop-blur-md shadow-sm ${
           light
             ? 'bg-white/95 ring-1 ring-white/40'
             : 'bg-white/85 ring-1 ring-blue-100/90'

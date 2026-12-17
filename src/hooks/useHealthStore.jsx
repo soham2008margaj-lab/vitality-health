@@ -44,6 +44,7 @@ export function HealthStoreProvider({ children }) {
   const [pageParams, setPageParams] = useState({});
   const [roleView, setRoleView] = useState(saved?.roleView || 'patient');
   const [language, setLanguage] = useState(saved?.language || 'en');
+  const [darkMode, setDarkMode] = useState(Boolean(saved?.darkMode));
   const [currentUser, setCurrentUser] = useState(saved?.currentUser || DEFAULT_USER);
   const [doctorSession, setDoctorSession] = useState(saved?.doctorSession || null);
 
@@ -68,6 +69,15 @@ export function HealthStoreProvider({ children }) {
     document.documentElement.lang = language;
   }, [language]);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
+  }, [darkMode]);
+
+  const toggleDarkMode = useCallback(() => {
+    setDarkMode((prev) => !prev);
+  }, []);
+
   const tr = useCallback((text) => translate(language, text), [language]);
 
   useEffect(() => {
@@ -77,6 +87,7 @@ export function HealthStoreProvider({ children }) {
         JSON.stringify({
           roleView,
           language,
+          darkMode,
           currentUser,
           doctorSession,
           doctors,
@@ -95,6 +106,7 @@ export function HealthStoreProvider({ children }) {
   }, [
     roleView,
     language,
+    darkMode,
     currentUser,
     doctorSession,
     doctors,
@@ -710,6 +722,9 @@ export function HealthStoreProvider({ children }) {
     switchRoleView,
     language,
     setLanguage,
+    darkMode,
+    setDarkMode,
+    toggleDarkMode,
     tr,
     currentUser,
     doctorSession,

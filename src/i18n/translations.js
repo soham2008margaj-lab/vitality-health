@@ -783,6 +783,10 @@ const DICT = {
   away: { hi: 'दूर', mr: 'अंतरावर' },
   'Suggested Doctors': { hi: 'सुझाए गए डॉक्टर', mr: 'सुचवलेले डॉक्टर' },
   Nearest: { hi: 'नजदीकी', mr: 'जवळचे' },
+  Dark: { hi: 'डार्क', mr: 'डार्क' },
+  Light: { hi: 'लाइट', mr: 'लाइट' },
+  'Dark Mode': { hi: 'डार्क मोड', mr: 'डार्क मोड' },
+  'Light Mode': { hi: 'लाइट मोड', mr: 'लाइट मोड' },
 };
 
 export function translate(lang, text) {

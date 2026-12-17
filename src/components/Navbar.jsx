@@ -5,8 +5,10 @@ import {
   HeartHandshake,
   LayoutDashboard,
   Menu,
+  Moon,
   Search,
   Siren,
+  Sun,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -24,6 +26,8 @@ export default function Navbar() {
     doctorSession,
     language,
     setLanguage,
+    darkMode,
+    toggleDarkMode,
     setEmergencyModalOpen,
     tr,
   } = useHealthStore();
@@ -110,6 +114,26 @@ export default function Navbar() {
                 ))}
               </div>
             </div>
+
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? tr('Light Mode') : tr('Dark Mode')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700"
+            >
+              {darkMode ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-300" />
+                  <span>{tr('Light')}</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-sky-300" />
+                  <span>{tr('Dark')}</span>
+                </>
+              )}
+            </button>
 
             {/* Active Role View */}
             <div className="flex items-center gap-2">
